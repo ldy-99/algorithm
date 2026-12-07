@@ -20,6 +20,7 @@ for i in range(N):
         
         # 새로운 반전효과
         state ^= 1
+        diff[i] ^= 1
         diff[i+K] ^= 1
         cnt += 1
 print(cnt)
