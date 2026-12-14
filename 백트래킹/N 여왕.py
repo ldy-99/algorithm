@@ -1,18 +1,34 @@
+# N 여왕과 대각선 음수 인덱스의 이해
+# 인덱스를 신경 쓰지 않고 싶다 -> 집합으로 관리(시간 약갼 더 소모됨)
+# 리스트로 관리할 경우 r-c 가 음수 인덱스가 될 경우 문제가 생김
+# 양수 인덱스로 관리하기 위해 r-c+N 을 사용함
 import sys
 input = sys.stdin.readline
-def sol(N,y,width,d1,d2): #d1 우하향 d2 우상향
-  ans=0
-  if y==N :
-    ans +=1
-  else:
-    for i in range(N):  # y번째 행에 i번째 열에 퀸을 놓을건지
-      if width[i] or d1[i+y] or d2[i-y+ N]: # 열 , 대각선 확인
-        continue
-      width[i] = d1[i+y] = d2[i-y+N] = True
-      ans += sol(N,y+1,width,d1,d2) 
-      width[i] = d1[i+y] = d2[i-y+N] = False  # y+1 다음 행으로 이동한 뒤 백트래킹(False)
-  return ans
-N = int(input())
-ans = sol(N,0, [False]* N , [False]* (N*2) , [False] * (N*2)) 
-# 대각 배열은 2N의 크기 -> d1[i+y] 는 최댓값이 2N-2  d2[i-y+N] 은 음수인덱스 방지를 위해 +N 을 하고 최댓값은 2N+2
-print(ans)
+
+def solution(n: int) -> int:
+    cols = set()
+    diag1 = set()
+    diag2 = set()
+    count = 0
+
+    def dfs(r: int) -> None:
+        nonlocal count
+        if r == n:
+            count += 1
+            return
+
+        for c in range(n):
+            if c in cols or (r + c) in diag1 or (r - c) in diag2:
+                continue
+
+            cols.add(c)
+            diag1.add(r + c)
+            diag2.add(r - c)
+            dfs(r + 1)
+            cols.remove(c)
+            diag1.remove(r + c)
+            diag2.remove(r - c)
+    dfs(0)
+    return count
+n=int(input())
+print(solution(n))
